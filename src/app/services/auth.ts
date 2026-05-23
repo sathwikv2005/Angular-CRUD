@@ -1,8 +1,14 @@
 import { Injectable } from '@angular/core';
 
+export enum Role {
+  ADMIN = 'ADMIN',
+  USER = 'USER',
+}
+
 export interface User {
   name?: string;
   email: string;
+  role: Role;
 }
 
 @Injectable({
@@ -36,5 +42,19 @@ export class AuthService {
     }
 
     return JSON.parse(user);
+  }
+
+  getRole(): Role | null {
+    const user = this.getCurrentUser();
+
+    if (!user) {
+      return null;
+    }
+
+    return user.role;
+  }
+
+  isAdmin(): boolean {
+    return this.getRole() === Role.ADMIN;
   }
 }

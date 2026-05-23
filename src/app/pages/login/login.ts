@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../services/auth';
+import { AuthService, Role } from '../../services/auth';
 import { Router } from '@angular/router';
 
 @Component({
@@ -20,11 +20,19 @@ export class Login {
 
   login() {
     if (!this.email || !this.password) {
-      alert('Please enter email and password');
       return;
     }
 
-    this.authService.login();
+    this.authService.login({
+      email: this.email,
+      role: Role.USER,
+    });
+
+    if (this.authService.isAdmin()) {
+      this.router.navigate(['/admin/dashboard']);
+      return;
+    }
+
     this.router.navigate(['/dashboard']);
   }
 

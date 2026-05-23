@@ -1,1 +1,91 @@
-<p>register works!</p>
+<div class="register-container">
+  <div class="card slideLeft">
+    <div class="header">
+      <h1>Create Account</h1>
+      <p>Sign up to continue</p>
+    </div>
+
+    <form #registerForm="ngForm" (ngSubmit)="register()">
+      <div class="input-group">
+        <input
+          type="text"
+          name="name"
+          placeholder="Full Name"
+          [(ngModel)]="name"
+          #nameInput="ngModel"
+          required
+        />
+
+        @if (nameInput.invalid && nameInput.touched) {
+          <p class="error">Name is required</p>
+        }
+      </div>
+
+      <div class="input-group">
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          [(ngModel)]="email"
+          #emailInput="ngModel"
+          required
+          email
+        />
+
+        @if (emailInput.invalid && emailInput.touched) {
+          <p class="error">Enter a valid email</p>
+        }
+      </div>
+
+      <!-- ROLE SELECT -->
+      <div class="input-group">
+        <select name="role" [(ngModel)]="role" #roleInput="ngModel" required>
+          <option value="" disabled selected>Select Role</option>
+          <option value="USER">General User</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+
+        @if (roleInput.invalid && roleInput.touched) {
+          <p class="error">Please select a role</p>
+        }
+      </div>
+
+      <div class="input-group">
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          [(ngModel)]="password"
+          #passwordInput="ngModel"
+          required
+          minlength="6"
+        />
+
+        @if (passwordInput.invalid && passwordInput.touched) {
+          <p class="error">Password must be at least 6 characters</p>
+        }
+      </div>
+
+      <div class="input-group">
+        <input
+          type="password"
+          name="confirmPassword"
+          placeholder="Confirm Password"
+          [(ngModel)]="confirmPassword"
+          #confirmPasswordInput="ngModel"
+          required
+        />
+
+        @if (confirmPassword !== password && confirmPasswordInput.touched) {
+          <p class="error">Passwords do not match</p>
+        }
+      </div>
+
+      <button type="submit" [disabled]="registerForm.invalid || confirmPassword !== password">
+        Create Account
+      </button>
+
+      <button type="button" class="secondary" (click)="goToLogin()">Back to Login</button>
+    </form>
+  </div>
+</div>
