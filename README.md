@@ -1,59 +1,118 @@
-# angularCrud
+# Angular CRUD App
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.12.
+A full-stack Angular CRUD application with authentication, role-based access, and Express.js backend.
 
-## Development server
+---
 
-To start a local development server, run:
+## Tech Stack
 
-```bash
-ng serve
-```
+### Frontend
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Angular
+- TypeScript
+- RxJS
 
-## Code scaffolding
+### Backend
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js
+- Express.js
+- MongoDB
+- JWT Authentication
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+# Setup
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## 1. Install frontend dependencies
 
 ```bash
-ng build
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## 2. Build the Angular app
 
 ```bash
-ng test
+npm run build
 ```
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
+## 3. Install backend dependencies
 
 ```bash
-ng e2e
+cd backend
+npm install
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+# Environment Variables
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Create a `.env` file inside the `root` folder.
+
+Example:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/angular-crud
+PORT=9000
+JWT_SECRET="VERY-VERY-VERY-SECRET-TOKEN"
+```
+
+---
+
+# Start the Application
+
+From the project root:
+
+```bash
+npm start
+```
+
+---
+
+# Features
+
+- User Authentication
+- JWT Authorization
+- Role-based Access Control
+- CRUD Operations
+- Admin Dashboard
+- Pagination
+- Angular + Express Integration
+
+---
+
+# Default Backend Port
+
+```txt
+9000
+```
+
+---
+
+# Project Structure
+
+```txt
+.
+├── src/                 # Angular frontend
+├── backend/             # Express backend
+├── .env.sample          # sample .env file
+├── package.json
+└── README.md
+```
+
+---
+
+# Development Notes
+
+- Make sure a valid MongoDB URI is present in the .env file before starting the server.
+- The Angular app must be built before running the Express server.
+- The backend serves the Angular production build from the `dist` folder.
+
+---
+
+# License
+
+MIT
