@@ -5,6 +5,7 @@
 
       <div class="admin-info" *ngIf="currentUser">
         <p>{{ currentUser.name }}</p>
+
         <p>{{ currentUser.email }}</p>
 
         <span>
@@ -15,6 +16,10 @@
 
     <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
+
+  <p class="error">{{ error }}</p>
+
+  <p class="success">{{ success }}</p>
 
   <div class="stats">
     <div class="stat-card">
@@ -49,9 +54,12 @@
       <input type="text" placeholder="Full Name" [(ngModel)]="newUser.name" />
 
       <input type="email" placeholder="Email Address" [(ngModel)]="newUser.email" />
+
       <input type="password" placeholder="Password" [(ngModel)]="password" />
+
       <select [(ngModel)]="newUser.role">
         <option [ngValue]="Role.USER">USER</option>
+
         <option [ngValue]="Role.ADMIN">ADMIN</option>
       </select>
 

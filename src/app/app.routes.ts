@@ -29,7 +29,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'admin/dashboard',
+    path: 'dashboard/admin',
     component: AdminDashboard,
     canActivate: [adminGuard],
   },

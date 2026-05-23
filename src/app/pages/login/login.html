@@ -2,6 +2,10 @@
   <div class="card slideRight">
     <h1>Login</h1>
 
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
     <form #loginForm="ngForm" (ngSubmit)="login()">
       <input
         type="email"

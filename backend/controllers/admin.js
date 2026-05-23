@@ -2,9 +2,9 @@ const User = require('../schema/userSchema');
 
 async function deleteUser(req, res) {
   try {
-    const { id } = req.params;
+    const { email } = req.body;
 
-    const user = await User.findByIdAndDelete(id);
+    const user = await User.findOneAndDelete({ email });
 
     if (!user) {
       return res.status(404).json({

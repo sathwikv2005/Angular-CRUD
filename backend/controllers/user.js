@@ -33,7 +33,7 @@ async function loginUser(req, res) {
 
 async function createUser(req, res) {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role, nologin } = req.body;
 
     const checkuser = await User.findOne({ email });
     if (checkuser) return res.status(409).json({ message: 'Email already in use' });
@@ -43,14 +43,16 @@ async function createUser(req, res) {
     const user = new User({
       name,
       email,
+      role,
       password: hash,
     });
 
     await user.save();
+    if (!nologin) {
+      const token = generateToken({ role: user.role, id: user._id, name });
 
-    const token = generateToken({ role: user.role, id: user._id, name });
-
-    setAuthCookie(res, token);
+      setAuthCookie(res, token);
+    }
 
     return res.status(201).json({
       user: {

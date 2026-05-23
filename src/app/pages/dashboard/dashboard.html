@@ -13,6 +13,10 @@
     <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
 
+  <p class="error">{{ error }}</p>
+
+  <p class="success">{{ success }}</p>
+
   <div class="card">
     <div class="card-top">
       <h2>
@@ -53,11 +57,11 @@
         <div class="note-actions">
           <button (click)="editNote(note)">Edit</button>
 
-          <button class="delete" (click)="deleteNote(note.id)">Delete</button>
+          <button class="delete" (click)="deleteNote(note._id)">Delete</button>
         </div>
       </div>
 
-      <p>{{ note.content }}</p>
+      <p>{{ note.description }}</p>
     </div>
   </div>
 </div>

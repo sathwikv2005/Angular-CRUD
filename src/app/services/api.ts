@@ -1,142 +1,214 @@
 import { Injectable } from '@angular/core';
-import { Role, User } from './auth';
-import { AuthService } from './auth';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import { User } from './auth';
+import { LoadingService } from './loading';
 
 export interface Note {
-  id: number;
+  _id: string;
+
   title: string;
-  content: string;
-  createdAt: Date;
+  description: string;
+
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class Api {
-  private notes: Note[] = [
-    {
-      id: 1,
-      title: 'Welcome Note',
-      content: 'This is a demo note.',
-      createdAt: new Date(),
-    },
-    {
-      id: 2,
-      title: 'Angular',
-      content: 'Build CRUD operations.',
-      createdAt: new Date(),
-    },
-  ];
+  constructor(
+    private http: HttpClient,
+    private loadingService: LoadingService,
+  ) {}
 
-  private users: User[] = [
-    {
-      name: 'Admin',
-      email: 'admin@test.com',
-      role: Role.ADMIN,
-    },
-    {
-      name: 'John Doe',
-      email: 'john@test.com',
-      role: Role.USER,
-    },
-  ];
+  private handleError(error: unknown): never {
+    console.error('[API ERROR]', error);
 
-  constructor(private authService: AuthService) {}
+    if (error instanceof HttpErrorResponse) {
+      const message =
+        error.error?.message || error.error?.error || error.message || 'Request failed';
+
+      throw new Error(message);
+    }
+
+    throw new Error('Something went wrong');
+  }
 
   async getNotes(): Promise<Note[]> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve(this.notes);
-      }, 1000);
-    });
+    this.loadingService.show();
+
+    try {
+      const response = await firstValueFrom(
+        this.http.get<{ notes: Note[] }>(`/api/notes`, {
+          withCredentials: true,
+        }),
+      );
+      return response.notes;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
   async addNote(title: string, content: string): Promise<Note> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const newNote: Note = {
-          id: Date.now(),
-          title,
-          content,
-          createdAt: new Date(),
-        };
+    this.loadingService.show();
 
-        this.notes.push(newNote);
-
-        resolve(newNote);
-      }, 1000);
-    });
+    try {
+      const responce = await firstValueFrom(
+        this.http.post<{ note: Note }>(
+          `/api/notes`,
+          {
+            title,
+            description: content,
+          },
+          {
+            withCredentials: true,
+          },
+        ),
+      );
+      return responce.note;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
-  async updateNote(id: number, title: string, content: string): Promise<Note | null> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const noteIndex = this.notes.findIndex((note) => note.id === id);
+  async updateNote(id: string, title: string, content: string): Promise<Note> {
+    this.loadingService.show();
 
-        if (noteIndex === -1) {
-          resolve(null);
-          return;
-        }
-
-        this.notes[noteIndex] = {
-          ...this.notes[noteIndex],
-          title,
-          content,
-        };
-
-        resolve(this.notes[noteIndex]);
-      }, 1000);
-    });
+    try {
+      const responce = await firstValueFrom(
+        this.http.put<{ note: Note }>(
+          `/api/notes/${id}`,
+          {
+            title,
+            description: content,
+          },
+          {
+            withCredentials: true,
+          },
+        ),
+      );
+      return responce.note;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
-  async deleteNote(id: number): Promise<boolean> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const initialLength = this.notes.length;
+  async deleteNote(id: string): Promise<boolean> {
+    this.loadingService.show();
 
-        this.notes = this.notes.filter((note) => note.id !== id);
+    try {
+      await firstValueFrom(
+        this.http.delete(`/api/notes/${id}`, {
+          withCredentials: true,
+        }),
+      );
 
-        resolve(this.notes.length < initialLength);
-      }, 1000);
-    });
+      return true;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
   async getUsers(): Promise<User[]> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve(this.users);
-      }, 1000);
-    });
+    this.loadingService.show();
+
+    try {
+      const response = await firstValueFrom(
+        this.http.get<{ users: User[] }>(`/api/admin/users`, {
+          withCredentials: true,
+        }),
+      );
+
+      return response.users;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
-  async createUser(user: User, password: string): Promise<User | null> {
-    return new Promise(async (resolve) => {
-      setTimeout(async () => {
-        const existingUser = this.users.find((u) => u.email === user.email);
+  async getAllNotes(): Promise<Note[]> {
+    this.loadingService.show();
 
-        if (existingUser) {
-          resolve(null);
-          return;
-        }
+    try {
+      return await firstValueFrom(
+        this.http.get<Note[]>(`/api/admin/notes`, {
+          withCredentials: true,
+        }),
+      );
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
+  }
 
-        this.users.push(user);
+  async createUser(user: User, password: string): Promise<User> {
+    this.loadingService.show();
 
-        await this.authService.register(user, password);
-
-        resolve(user);
-      }, 1000);
-    });
+    try {
+      return await firstValueFrom(
+        this.http.post<User>(
+          `/user/create`,
+          {
+            name: user.name,
+            email: user.email,
+            password,
+            role: user.role,
+            nologin: true,
+          },
+          {
+            withCredentials: true,
+          },
+        ),
+      );
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
   async deleteUser(email: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const initialLength = this.users.length;
+    this.loadingService.show();
 
-        this.users = this.users.filter((user) => user.email !== email);
+    try {
+      await firstValueFrom(this.http.post(`/admin/user`, { email }, { withCredentials: true }));
 
-        resolve(this.users.length < initialLength);
-      }, 1000);
-    });
+      return true;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
+  }
+
+  async adminDeleteNote(id: string): Promise<boolean> {
+    this.loadingService.show();
+
+    try {
+      await firstValueFrom(
+        this.http.delete(`/api/admin/notes/${id}`, {
+          withCredentials: true,
+        }),
+      );
+
+      return true;
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loadingService.hide();
+    }
   }
 }

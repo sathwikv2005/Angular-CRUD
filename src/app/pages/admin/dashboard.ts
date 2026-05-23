@@ -21,11 +21,15 @@ export class AdminDashboard implements OnInit {
 
   Role = Role;
 
+  error = '';
+  success = '';
+
   newUser: User = {
     name: '',
     email: '',
     role: Role.USER,
   };
+
   password = '';
 
   constructor(
@@ -41,41 +45,54 @@ export class AdminDashboard implements OnInit {
   }
 
   async loadUsers() {
+    this.error = '';
+
     this.loadingService.show();
 
     try {
       this.users = await this.api.getUsers();
       this.totalUsers = this.users.length;
+    } catch (err: any) {
+      this.error = err.message || 'Failed to load users.';
     } finally {
       this.loadingService.hide();
     }
   }
 
   async createUser() {
+    this.error = '';
+    this.success = '';
+
     if (!this.newUser.name || !this.newUser.email || !this.password) {
+      this.error = 'Please fill all fields.';
       return;
     }
 
-    const createdUser = await this.api.createUser(this.newUser, this.password);
+    try {
+      await this.api.createUser(this.newUser, this.password);
 
-    if (!createdUser) {
-      alert('User already exists');
-      return;
+      this.users = await this.api.getUsers();
+      this.totalUsers = this.users.length;
+
+      this.newUser = {
+        name: '',
+        email: '',
+        role: Role.USER,
+      };
+
+      this.password = '';
+
+      this.success = 'User created successfully.';
+    } catch (err: any) {
+      console.log(err);
+      this.error = err.message || 'Failed to create user.';
     }
-
-    this.users = await this.api.getUsers();
-    this.totalUsers = this.users.length;
-
-    this.newUser = {
-      name: '',
-      email: '',
-      role: Role.USER,
-    };
-
-    this.password = '';
   }
 
   async deleteUser(email: string) {
+    this.error = '';
+    this.success = '';
+
     this.loadingService.show();
 
     try {
@@ -84,15 +101,23 @@ export class AdminDashboard implements OnInit {
       if (deleted) {
         this.users = this.users.filter((user) => user.email !== email);
         this.totalUsers = this.users.length;
+
+        this.success = 'User deleted successfully.';
       }
+    } catch (err: any) {
+      this.error = err.message || 'Failed to delete user.';
     } finally {
       this.loadingService.hide();
     }
   }
 
   async logout() {
-    await this.authService.logout();
+    try {
+      await this.authService.logout();
 
-    location.reload();
+      location.reload();
+    } catch (err: any) {
+      this.error = err.message || 'Logout failed.';
+    }
   }
 }

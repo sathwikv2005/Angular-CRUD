@@ -21,9 +21,12 @@ export class Dashboard implements OnInit {
   title = '';
   content = '';
 
-  editingId: number | null = null;
+  editingId: string | null = null;
 
   showCreateForm = false;
+
+  error = '';
+  success = '';
 
   constructor(
     private api: Api,
@@ -32,6 +35,7 @@ export class Dashboard implements OnInit {
   ) {}
 
   openCreateForm() {
+    console.log(this.editingId);
     this.resetForm();
     this.showCreateForm = true;
   }
@@ -48,17 +52,25 @@ export class Dashboard implements OnInit {
   }
 
   async loadNotes() {
+    this.error = '';
+
     this.loadingService.show();
 
     try {
       this.notes = await this.api.getNotes();
+    } catch (err: any) {
+      this.error = err.message || 'Failed to load notes.';
     } finally {
       this.loadingService.hide();
     }
   }
 
   async saveNote() {
+    this.error = '';
+    this.success = '';
+
     if (!this.title.trim() || !this.content.trim()) {
+      this.error = 'Title and content are required.';
       return;
     }
 
@@ -69,38 +81,55 @@ export class Dashboard implements OnInit {
         const updated = await this.api.updateNote(this.editingId, this.title, this.content);
 
         if (updated) {
-          this.notes = this.notes.map((note) => (note.id === updated.id ? updated : note));
+          this.notes = this.notes.map((note) => (note._id === updated._id ? updated : note));
+
+          this.success = 'Note updated successfully.';
         }
       } else {
         const note = await this.api.addNote(this.title, this.content);
 
         this.notes.unshift(note);
+
+        this.success = 'Note created successfully.';
       }
 
       this.resetForm();
       this.showCreateForm = false;
+    } catch (err: any) {
+      this.error = err.message || 'Failed to save note.';
     } finally {
       this.loadingService.hide();
     }
   }
 
   editNote(note: Note) {
-    this.showCreateForm = false;
+    this.error = '';
+    this.success = '';
 
-    this.editingId = note.id;
+    this.editingId = note._id;
+
     this.title = note.title;
-    this.content = note.content;
+    this.content = note.description;
+
+    this.showCreateForm = true;
   }
 
-  async deleteNote(id: number) {
+  async deleteNote(id: string) {
+    this.error = '';
+    this.success = '';
+
     this.loadingService.show();
 
     try {
       const deleted = await this.api.deleteNote(id);
 
       if (deleted) {
-        this.notes = this.notes.filter((note) => note.id !== id);
+        this.notes = this.notes.filter((note) => note._id !== id);
+
+        this.success = 'Note deleted successfully.';
       }
+    } catch (err: any) {
+      this.error = err.message || 'Failed to delete note.';
     } finally {
       this.loadingService.hide();
     }
@@ -113,8 +142,12 @@ export class Dashboard implements OnInit {
   }
 
   async logout() {
-    await this.authService.logout();
+    try {
+      await this.authService.logout();
 
-    location.reload();
+      location.reload();
+    } catch (err: any) {
+      this.error = err.message || 'Logout failed.';
+    }
   }
 }

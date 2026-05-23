@@ -4,6 +4,6 @@ const loginValidation = require('../validators/auth');
 const validate = require('../middleware/validate');
 const adminRouter = express.Router();
 
-adminRouter.delete('/user', deleteUser);
+adminRouter.post('/user', deleteUser);
 
 module.exports = adminRouter;

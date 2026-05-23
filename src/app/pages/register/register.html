@@ -5,6 +5,14 @@
       <p>Sign up to continue</p>
     </div>
 
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    @if (success) {
+      <p class="success">{{ success }}</p>
+    }
+
     <form #registerForm="ngForm" (ngSubmit)="register()">
       <div class="input-group">
         <input
@@ -37,12 +45,10 @@
         }
       </div>
 
-      <!-- ROLE SELECT -->
       <div class="input-group">
         <select name="role" [(ngModel)]="role" #roleInput="ngModel" required>
-          <option value="" disabled selected>Select Role</option>
-          <option value="USER">General User</option>
-          <option value="ADMIN">Admin</option>
+          <option [ngValue]="Role.USER">General User</option>
+          <option [ngValue]="Role.ADMIN">Admin</option>
         </select>
 
         @if (roleInput.invalid && roleInput.touched) {

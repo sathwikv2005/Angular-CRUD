@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
 import { AuthService, Role } from '../../services/auth';
 
 @Component({
@@ -15,10 +16,12 @@ export class Register {
   password = '';
   confirmPassword = '';
 
+  error = '';
+  success = '';
+
   // expose enum to template
   Role = Role;
 
-  // default selected role
   role: Role = Role.USER;
 
   constructor(
@@ -27,25 +30,37 @@ export class Register {
   ) {}
 
   async register() {
+    this.error = '';
+
+    if (!this.name || !this.email || !this.password || !this.confirmPassword) {
+      this.error = 'Please fill all fields.';
+      return;
+    }
+
     if (this.password !== this.confirmPassword) {
+      this.error = 'Passwords do not match.';
       return;
     }
 
-    await this.authService.register(
-      {
-        name: this.name,
-        email: this.email,
-        role: this.role,
-      },
-      this.password,
-    );
+    try {
+      await this.authService.register(
+        {
+          name: this.name,
+          email: this.email,
+          role: this.role,
+        },
+        this.password,
+      );
 
-    if (this.authService.isAdmin()) {
-      this.router.navigate(['/admin/dashboard']);
-      return;
+      if (this.authService.isAdmin()) {
+        this.router.navigate(['/dashboard/admin']);
+        return;
+      }
+
+      this.router.navigate(['/dashboard']);
+    } catch (err: any) {
+      this.error = err.message || 'Registration failed.';
     }
-
-    this.router.navigate(['/dashboard']);
   }
 
   goToLogin() {
