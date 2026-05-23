@@ -29,6 +29,16 @@ app.use('/admin', authMiddleWare, hasRoles('ADMIN'), adminRouter);
 //api routes
 app.use('/api', authMiddleWare, apiRouter);
 
+// serve angular app
+const angularPath = path.join(__dirname, '../dist/angular-crud/browser');
+
+app.use(express.static(angularPath));
+
+// Angular routing support
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.join(angularPath, 'index.html'));
+});
+
 const startServer = async () => {
   try {
     await mongo();
