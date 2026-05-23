@@ -18,12 +18,12 @@ export class Login {
     private router: Router,
   ) {}
 
-  login() {
+  async login() {
     if (!this.email || !this.password) {
       return;
     }
 
-    this.authService.login({
+    await this.authService.login({
       email: this.email,
       role: Role.USER,
     });

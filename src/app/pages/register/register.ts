@@ -26,12 +26,12 @@ export class Register {
     private authService: AuthService,
   ) {}
 
-  register() {
+  async register() {
     if (this.password !== this.confirmPassword) {
       return;
     }
 
-    this.authService.register({
+    await this.authService.register({
       name: this.name,
       email: this.email,
       role: this.role,

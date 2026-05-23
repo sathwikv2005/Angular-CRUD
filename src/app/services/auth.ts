@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+import { LoadingService } from './loading';
+
 export enum Role {
   ADMIN = 'ADMIN',
   USER = 'USER',
@@ -15,19 +17,45 @@ export interface User {
   providedIn: 'root',
 })
 export class AuthService {
-  login(user: User) {
-    localStorage.setItem('loggedIn', 'true');
-    localStorage.setItem('user', JSON.stringify(user));
+  constructor(private loadingService: LoadingService) {}
+
+  async login(user: User): Promise<void> {
+    this.loadingService.show();
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      localStorage.setItem('loggedIn', 'true');
+      localStorage.setItem('user', JSON.stringify(user));
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
-  register(user: User) {
-    localStorage.setItem('loggedIn', 'true');
-    localStorage.setItem('user', JSON.stringify(user));
+  async register(user: User): Promise<void> {
+    this.loadingService.show();
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      localStorage.setItem('loggedIn', 'true');
+      localStorage.setItem('user', JSON.stringify(user));
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
-  logout() {
-    localStorage.removeItem('loggedIn');
-    localStorage.removeItem('user');
+  async logout() {
+    this.loadingService.show();
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('user');
+    } finally {
+      this.loadingService.hide();
+    }
   }
 
   isLoggedIn(): boolean {
