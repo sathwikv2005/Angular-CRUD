@@ -4,12 +4,27 @@ const User = require('../../schema/userSchema');
 async function getUsers(req, res) {
   try {
     const page = Number(req.query.page) || 1;
-    const limit = 20;
+    const limit = Number(req.query.limit) || 5;
     const skip = (page - 1) * limit;
 
-    const users = await User.find().select('-password').skip(skip).limit(limit);
+    const [users, totalUsers] = await Promise.all([
+      User.find().select('-password').skip(skip).limit(limit),
+      User.countDocuments(),
+    ]);
 
-    return res.status(200).json({ users });
+    const totalPages = Math.ceil(totalUsers / limit);
+
+    return res.status(200).json({
+      users,
+
+      pagination: {
+        page,
+        limit,
+        total: totalUsers,
+        totalPages,
+        hasMore: page < totalPages,
+      },
+    });
   } catch (err) {
     console.log('[api/admin/users]', err);
 
@@ -22,16 +37,28 @@ async function getUsers(req, res) {
 async function getNotes(req, res) {
   try {
     const page = Number(req.query.page) || 1;
-    const limit = 20;
+    const limit = Number(req.query.limit) || 5;
     const skip = (page - 1) * limit;
 
-    const notes = await Note.find()
-      .populate('user_id', 'email')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
+    const [notes, totalNotes] = await Promise.all([
+      Note.find().populate('user_id', 'email').sort({ createdAt: -1 }).skip(skip).limit(limit),
 
-    return res.status(200).json({ notes });
+      Note.countDocuments(),
+    ]);
+
+    const totalPages = Math.ceil(totalNotes / limit);
+
+    return res.status(200).json({
+      notes,
+
+      pagination: {
+        page,
+        limit,
+        total: totalNotes,
+        totalPages,
+        hasMore: page < totalPages,
+      },
+    });
   } catch (err) {
     console.log('[api/admin/notes]', err);
 

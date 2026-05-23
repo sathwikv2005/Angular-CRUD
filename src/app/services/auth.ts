@@ -30,7 +30,9 @@ export class AuthService {
   ) {}
 
   private withDelay(url: string): string {
-    return `${url}?delay=${this.delay}`;
+    const separator = url.includes('?') ? '&' : '?';
+
+    return `${url}${separator}delay=${this.delay}`;
   }
 
   private handleError(error: unknown): never {

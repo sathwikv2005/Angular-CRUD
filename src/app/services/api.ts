@@ -5,11 +5,33 @@ import { firstValueFrom } from 'rxjs';
 import { User } from './auth';
 import { LoadingService } from './loading';
 
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+}
+
+export interface PaginatedUsersResponse {
+  users: User[];
+  pagination: Pagination;
+}
+
+export interface PaginatedNotesResponse {
+  notes: Note[];
+  pagination: Pagination;
+}
 export interface Note {
   _id: string;
 
   title: string;
   description: string;
+
+  user_id?: {
+    _id: string;
+    email: string;
+  };
 
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -28,7 +50,9 @@ export class Api {
   ) {}
 
   private withDelay(url: string): string {
-    return `${url}?delay=${this.delay}`;
+    const separator = url.includes('?') ? '&' : '?';
+
+    return `${url}${separator}delay=${this.delay}`;
   }
 
   private handleError(error: unknown): never {
@@ -43,7 +67,7 @@ export class Api {
       }
 
       const message =
-        error.error?.message || error.error?.error || error.message || 'Authentication failed';
+        error.error?.message || error.error?.error || error.message || 'Request failed';
 
       throw new Error(message);
     }
@@ -137,17 +161,17 @@ export class Api {
     }
   }
 
-  async getUsers(): Promise<User[]> {
+  async getUsers(page = 1): Promise<PaginatedUsersResponse> {
     this.loadingService.show();
 
     try {
       const response = await firstValueFrom(
-        this.http.get<{ users: User[] }>(this.withDelay('/api/admin/users'), {
+        this.http.get<PaginatedUsersResponse>(this.withDelay(`/api/admin/users?page=${page}`), {
           withCredentials: true,
         }),
       );
 
-      return response.users;
+      return response;
     } catch (error) {
       this.handleError(error);
     } finally {
@@ -155,15 +179,17 @@ export class Api {
     }
   }
 
-  async getAllNotes(): Promise<Note[]> {
+  async getAllNotes(page = 1): Promise<PaginatedNotesResponse> {
     this.loadingService.show();
 
     try {
-      return await firstValueFrom(
-        this.http.get<Note[]>(this.withDelay('/api/admin/notes'), {
+      const response = await firstValueFrom(
+        this.http.get<PaginatedNotesResponse>(this.withDelay(`/api/admin/notes?page=${page}`), {
           withCredentials: true,
         }),
       );
+
+      return response;
     } catch (error) {
       this.handleError(error);
     } finally {
@@ -175,8 +201,8 @@ export class Api {
     this.loadingService.show();
 
     try {
-      return await firstValueFrom(
-        this.http.post<User>(
+      const response = await firstValueFrom(
+        this.http.post<{ user: User }>(
           this.withDelay('/user/create'),
           {
             name: user.name,
@@ -190,6 +216,8 @@ export class Api {
           },
         ),
       );
+
+      return response.user;
     } catch (error) {
       this.handleError(error);
     } finally {

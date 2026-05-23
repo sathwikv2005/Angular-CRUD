@@ -2,9 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Api } from '../../services/api';
+import { Api, Note } from '../../services/api';
 import { AuthService, Role, User } from '../../services/auth';
 import { LoadingService } from '../../services/loading';
+
+type AdminTab = 'users' | 'tasks';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,9 +19,25 @@ export class AdminDashboard implements OnInit {
   currentUser: User | null = null;
 
   users: User[] = [];
+  notes: Note[] = [];
+
   totalUsers = 0;
 
+  usersPage = 1;
+  tasksPage = 1;
+
+  hasMoreUsers = false;
+  hasMoreTasks = false;
+
+  totalUsersPages = 1;
+  totalTasksPages = 1;
+
+  loadingUsers = false;
+  loadingTasks = false;
+
   Role = Role;
+
+  activeTab: AdminTab = 'users';
 
   error = '';
   success = '';
@@ -44,19 +62,85 @@ export class AdminDashboard implements OnInit {
     await this.loadUsers();
   }
 
-  async loadUsers() {
+  async setTab(tab: AdminTab) {
+    this.activeTab = tab;
+
+    this.error = '';
+    this.success = '';
+
+    if (tab === 'tasks') {
+      await this.loadTasks();
+    }
+  }
+
+  async loadUsers(page = 1) {
     this.error = '';
 
-    this.loadingService.show();
+    this.loadingUsers = true;
 
     try {
-      this.users = await this.api.getUsers();
-      this.totalUsers = this.users.length;
+      const response = await this.api.getUsers(page);
+
+      this.users = response.users;
+
+      this.usersPage = response.pagination.page;
+
+      this.totalUsers = response.pagination.total;
+
+      this.totalUsersPages = response.pagination.totalPages;
+
+      this.hasMoreUsers = response.pagination.hasMore;
     } catch (err: any) {
       this.error = err.message || 'Failed to load users.';
     } finally {
-      this.loadingService.hide();
+      this.loadingUsers = false;
     }
+  }
+
+  async loadTasks(page = 1) {
+    this.error = '';
+
+    this.loadingTasks = true;
+
+    try {
+      const response = await this.api.getAllNotes(page);
+
+      this.notes = response.notes;
+
+      this.tasksPage = response.pagination.page;
+
+      this.totalTasksPages = response.pagination.totalPages;
+
+      this.hasMoreTasks = response.pagination.hasMore;
+    } catch (err: any) {
+      this.error = err.message || 'Failed to load tasks.';
+    } finally {
+      this.loadingTasks = false;
+    }
+  }
+
+  async nextUsersPage() {
+    if (!this.hasMoreUsers) return;
+
+    await this.loadUsers(this.usersPage + 1);
+  }
+
+  async prevUsersPage() {
+    if (this.usersPage === 1) return;
+
+    await this.loadUsers(this.usersPage - 1);
+  }
+
+  async nextTasksPage() {
+    if (!this.hasMoreTasks) return;
+
+    await this.loadTasks(this.tasksPage + 1);
+  }
+
+  async prevTasksPage() {
+    if (this.tasksPage === 1) return;
+
+    await this.loadTasks(this.tasksPage - 1);
   }
 
   async createUser() {
@@ -71,8 +155,7 @@ export class AdminDashboard implements OnInit {
     try {
       await this.api.createUser(this.newUser, this.password);
 
-      this.users = await this.api.getUsers();
-      this.totalUsers = this.users.length;
+      await this.loadUsers(this.usersPage);
 
       this.newUser = {
         name: '',
@@ -84,7 +167,6 @@ export class AdminDashboard implements OnInit {
 
       this.success = 'User created successfully.';
     } catch (err: any) {
-      console.log(err);
       this.error = err.message || 'Failed to create user.';
     }
   }
@@ -99,13 +181,33 @@ export class AdminDashboard implements OnInit {
       const deleted = await this.api.deleteUser(email);
 
       if (deleted) {
-        this.users = this.users.filter((user) => user.email !== email);
-        this.totalUsers = this.users.length;
+        await this.loadUsers(this.usersPage);
 
         this.success = 'User deleted successfully.';
       }
     } catch (err: any) {
       this.error = err.message || 'Failed to delete user.';
+    } finally {
+      this.loadingService.hide();
+    }
+  }
+
+  async deleteTask(id: string) {
+    this.error = '';
+    this.success = '';
+
+    this.loadingService.show();
+
+    try {
+      const deleted = await this.api.adminDeleteNote(id);
+
+      if (deleted) {
+        await this.loadTasks(this.tasksPage);
+
+        this.success = 'Task deleted successfully.';
+      }
+    } catch (err: any) {
+      this.error = err.message || 'Failed to delete task.';
     } finally {
       this.loadingService.hide();
     }
