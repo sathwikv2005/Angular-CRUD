@@ -35,8 +35,15 @@ export class Api {
     console.error('[API ERROR]', error);
 
     if (error instanceof HttpErrorResponse) {
+      // express-validator style errors
+      if (Array.isArray(error.error?.errors)) {
+        const messages = error.error.errors.map((err: any) => err.msg).filter(Boolean);
+
+        throw new Error(messages.join('\n'));
+      }
+
       const message =
-        error.error?.message || error.error?.error || error.message || 'Request failed';
+        error.error?.message || error.error?.error || error.message || 'Authentication failed';
 
       throw new Error(message);
     }

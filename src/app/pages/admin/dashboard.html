@@ -17,10 +17,6 @@
     <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
 
-  <p class="error">{{ error }}</p>
-
-  <p class="success">{{ success }}</p>
-
   <div class="stats">
     <div class="stat-card">
       <h3>Total Users</h3>
@@ -49,7 +45,9 @@
     <div class="card-header">
       <h2>Create User</h2>
     </div>
+    <p class="error">{{ error }}</p>
 
+    <p class="success">{{ success }}</p>
     <div class="create-user-form">
       <input type="text" placeholder="Full Name" [(ngModel)]="newUser.name" />
 
