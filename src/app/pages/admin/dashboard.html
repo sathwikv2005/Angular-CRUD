@@ -1,1 +1,83 @@
-<p>dashboard works!</p>
+<div class="dashboard scaleFade">
+  <div class="topbar">
+    <div>
+      <h1>Admin Dashboard</h1>
+
+      <div class="admin-info" *ngIf="currentUser">
+        <p>{{ currentUser.name }}</p>
+        <p>{{ currentUser.email }}</p>
+
+        <span>
+          {{ currentUser.role }}
+        </span>
+      </div>
+    </div>
+
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <h3>Total Users</h3>
+
+      <p>{{ totalUsers }}</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Admins</h3>
+
+      <p>
+        {{ users.filter((user) => user.role === 'ADMIN').length }}
+      </p>
+    </div>
+
+    <div class="stat-card">
+      <h3>General Users</h3>
+
+      <p>
+        {{ users.filter((user) => user.role === 'USER').length }}
+      </p>
+    </div>
+  </div>
+
+  <div class="users-card">
+    <div class="card-header">
+      <h2>Create User</h2>
+    </div>
+
+    <div class="create-user-form">
+      <input type="text" placeholder="Full Name" [(ngModel)]="newUser.name" />
+
+      <input type="email" placeholder="Email Address" [(ngModel)]="newUser.email" />
+      <input type="password" placeholder="Password" [(ngModel)]="password" />
+      <select [(ngModel)]="newUser.role">
+        <option [ngValue]="Role.USER">USER</option>
+        <option [ngValue]="Role.ADMIN">ADMIN</option>
+      </select>
+
+      <button class="create-btn" (click)="createUser()">Create User</button>
+    </div>
+  </div>
+
+  <div class="users-card">
+    <div class="card-header">
+      <h2>Users</h2>
+    </div>
+
+    <div class="users-list">
+      <div class="user-card" *ngFor="let user of users">
+        <div class="user-details">
+          <h3>{{ user.name }}</h3>
+
+          <p>{{ user.email }}</p>
+
+          <span [class.admin]="user.role === 'ADMIN'" [class.user]="user.role === 'USER'">
+            {{ user.role }}
+          </span>
+        </div>
+
+        <button class="delete-btn" (click)="deleteUser(user.email)">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

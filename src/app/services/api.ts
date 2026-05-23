@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Role, User } from './auth';
+import { AuthService } from './auth';
 
 export interface Note {
   id: number;
@@ -39,6 +40,8 @@ export class Api {
       role: Role.USER,
     },
   ];
+
+  constructor(private authService: AuthService) {}
 
   async getNotes(): Promise<Note[]> {
     return new Promise((resolve) => {
@@ -102,6 +105,25 @@ export class Api {
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve(this.users);
+      }, 1000);
+    });
+  }
+
+  async createUser(user: User, password: string): Promise<User | null> {
+    return new Promise(async (resolve) => {
+      setTimeout(async () => {
+        const existingUser = this.users.find((u) => u.email === user.email);
+
+        if (existingUser) {
+          resolve(null);
+          return;
+        }
+
+        this.users.push(user);
+
+        await this.authService.register(user, password);
+
+        resolve(user);
       }, 1000);
     });
   }

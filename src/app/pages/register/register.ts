@@ -31,11 +31,14 @@ export class Register {
       return;
     }
 
-    await this.authService.register({
-      name: this.name,
-      email: this.email,
-      role: this.role,
-    });
+    await this.authService.register(
+      {
+        name: this.name,
+        email: this.email,
+        role: this.role,
+      },
+      this.password,
+    );
 
     if (this.authService.isAdmin()) {
       this.router.navigate(['/admin/dashboard']);

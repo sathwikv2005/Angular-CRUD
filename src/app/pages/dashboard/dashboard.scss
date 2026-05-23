@@ -1,0 +1,283 @@
+.dashboard {
+  min-height: 100vh;
+  padding: 32px;
+
+  background: var(--bg);
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.topbar h1 {
+  margin: 0 0 12px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  color: #555;
+}
+
+.user-info p {
+  margin: 0;
+}
+
+.user-info span {
+  width: fit-content;
+
+  padding: 4px 10px;
+
+  border-radius: 999px;
+
+  background: var(--accent--secondary);
+  color: var(--accent--primary);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.logout-btn {
+  border: none;
+
+  padding: 12px 18px;
+
+  border-radius: 12px;
+
+  background: #ef4444;
+  color: white;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.logout-btn:hover {
+  opacity: 0.9;
+}
+
+.card {
+  background: white;
+
+  border-radius: 20px;
+
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  box-shadow: var(--shadow);
+}
+
+.card input,
+.card textarea {
+  width: 100%;
+
+  padding: 14px;
+
+  border-radius: 12px;
+  border: 1px solid #ddd;
+
+  outline: none;
+
+  font-size: 14px;
+}
+
+.card textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions button,
+.note-actions button,
+.new-btn {
+  border: none;
+
+  padding: 10px 16px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  background: var(--accent--primary);
+  color: white;
+
+  transition: 0.2s ease;
+}
+
+.actions button:hover,
+.note-actions button:hover,
+.new-btn:hover {
+  opacity: 0.7;
+  transform: translateY(-1px) scale(1.05);
+}
+
+.actions .secondary {
+  background: #d1d5db;
+  color: black;
+}
+
+.notes {
+  display: grid;
+  gap: 18px;
+}
+
+.note-card {
+  background: white;
+
+  border-radius: 18px;
+
+  padding: 20px;
+
+  box-shadow: var(--shadow);
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+
+  margin-bottom: 12px;
+}
+
+.note-header h3 {
+  margin: 0;
+
+  word-break: break-word;
+}
+
+.note-header small {
+  color: #777;
+}
+
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note-actions .delete {
+  background: #ef4444;
+}
+
+.note-card p {
+  margin: 0;
+
+  color: #444;
+  line-height: 1.6;
+
+  word-break: break-word;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.new-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 20px;
+  }
+
+  .topbar {
+    align-items: stretch;
+  }
+
+  .logout-btn {
+    width: fit-content;
+    align-self: flex-start;
+
+    padding: 10px 14px;
+
+    font-size: 13px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .new-btn {
+    width: 100%;
+  }
+
+  .note-header {
+    flex-direction: column;
+  }
+
+  .note-actions {
+    width: 100%;
+  }
+
+  .note-actions button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .card,
+  .note-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .topbar h1 {
+    font-size: 24px;
+  }
+
+  .card input,
+  .card textarea {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions button,
+  .note-actions button,
+  .new-btn {
+    width: 100%;
+  }
+
+  .note-header {
+    gap: 10px;
+  }
+
+  .user-info span {
+    font-size: 11px;
+  }
+}

@@ -32,7 +32,7 @@ export class AuthService {
     }
   }
 
-  async register(user: User): Promise<void> {
+  async register(user: User, password: string): Promise<void> {
     this.loadingService.show();
 
     try {
