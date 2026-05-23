@@ -3,51 +3,122 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f4f4f4;
+
+  padding: 24px;
+
+  background: var(--bg);
 }
 
 .card {
   width: 100%;
-  max-width: 400px;
-  padding: 24px;
+  max-width: 420px;
+
+  padding: 32px;
+
   background: white;
-  border-radius: 12px;
+  border-radius: 20px;
 
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
+}
+
+.card h1 {
+  margin: 0;
+
+  font-size: 28px;
+  font-weight: 600;
+
+  color: var(--text);
+}
+
+.card p {
+  margin: 0;
+
+  font-size: 14px;
+  color: var(--text--light);
+}
+
+form {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 input,
 button {
-  width: 90%;
-  padding: 12px;
+  width: 100%;
 
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  padding: 14px 16px;
+
+  border-radius: 12px;
 
   font-size: 14px;
+  font-family: var(--font);
+
+  transition:
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+
+input {
+  border: 1px solid var(--gray);
+
+  background: white;
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--text--light);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--accent--primary);
+
+  box-shadow: 0 0 0 4px var(--accent--secondary);
 }
 
 button {
-  background: black;
-  color: white;
-  cursor: pointer;
   border: none;
 
-  transition: opacity 0.2s ease;
+  background: var(--accent--primary);
+  color: white;
+
+  font-weight: 500;
+
+  cursor: pointer;
 }
 
-button:hover {
-  opacity: 0.9;
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--accent--secondary);
+  border: 1px solid var(--accent--primary);
+  color: var(--accent--primary);
 }
 
 .secondary {
   background: transparent;
-  color: black;
-  border: 1px solid #ccc;
+
+  color: var(--accent--primary);
+
+  border: 1px solid var(--accent--primary);
+}
+
+.error {
+  margin-top: -10px;
+
+  font-size: 12px;
+  color: #dc2626 !important;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

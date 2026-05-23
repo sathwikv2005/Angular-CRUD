@@ -1,5 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+
+:root {
+  --text: #1d2125;
+  --text--light: #6b7280;
+  --gray: #cbcbcb;
+  --bg: #f7f8fa;
+
+  --accent--primary: #dd6525;
+  --accent--secondary: #ea580c4b;
+
+  --font: 'Rubik', sans-serif;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(109, 49, 254, 0.12);
+}
+
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
@@ -8,4 +24,59 @@ html,
 body {
   width: 100dvw;
   height: 100dvh;
+}
+
+body {
+  font-family: var(--font);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+.slideLeft {
+  animation: slideLeft 0.5s ease-in-out;
+}
+
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(200px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slideRight {
+  animation: slideRight 0.5s ease-in-out;
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-200px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.scaleFade {
+  animation: scaleFade 1s ease;
+}
+
+@keyframes scaleFade {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
