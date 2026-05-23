@@ -9,12 +9,16 @@ const adminRouter = require('./routes/admin');
 const { createAdmin } = require('./controllers/admin');
 const apiRouter = require('./routes/api');
 const cookieParser = require('cookie-parser');
+const delayMiddleware = require('./middleware/delay');
 const app = express();
 
 const port = process.env.PORT || 9000;
 
 app.use(express.json());
 app.use(cookieParser());
+
+//delay via query parameters
+app.use(delayMiddleware);
 
 app.use('/user', userRouter);
 

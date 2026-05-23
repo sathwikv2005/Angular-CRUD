@@ -21,10 +21,17 @@ export interface User {
 export class AuthService {
   private currentUser: User | null = null;
 
+  // delay in milliseconds
+  private readonly delay = 1000;
+
   constructor(
     private http: HttpClient,
     private loadingService: LoadingService,
   ) {}
+
+  private withDelay(url: string): string {
+    return `${url}?delay=${this.delay}`;
+  }
 
   private handleError(error: unknown): never {
     console.error('[AUTH ERROR]', error);
@@ -52,7 +59,7 @@ export class AuthService {
     try {
       const response = await firstValueFrom(
         this.http.post<any>(
-          `/user/login`,
+          this.withDelay('/user/login'),
           {
             email,
             password,
@@ -79,7 +86,7 @@ export class AuthService {
     try {
       const response = await firstValueFrom(
         this.http.post<any>(
-          `/user/create`,
+          this.withDelay('/user/create'),
           {
             name: user.name,
             email: user.email,
@@ -107,7 +114,7 @@ export class AuthService {
 
     try {
       await firstValueFrom(
-        this.http.get(`/user/logout`, {
+        this.http.get(this.withDelay('/user/logout'), {
           withCredentials: true,
         }),
       );
@@ -125,7 +132,7 @@ export class AuthService {
   async refreshUser(): Promise<User | null> {
     try {
       const user = await firstValueFrom(
-        this.http.get<User>(`/api/user`, {
+        this.http.get<User>(this.withDelay('/api/user'), {
           withCredentials: true,
         }),
       );

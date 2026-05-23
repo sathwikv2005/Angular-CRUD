@@ -19,10 +19,17 @@ export interface Note {
   providedIn: 'root',
 })
 export class Api {
+  // delay in milliseconds
+  private readonly delay = 1000;
+
   constructor(
     private http: HttpClient,
     private loadingService: LoadingService,
   ) {}
+
+  private withDelay(url: string): string {
+    return `${url}?delay=${this.delay}`;
+  }
 
   private handleError(error: unknown): never {
     console.error('[API ERROR]', error);
@@ -42,10 +49,11 @@ export class Api {
 
     try {
       const response = await firstValueFrom(
-        this.http.get<{ notes: Note[] }>(`/api/notes`, {
+        this.http.get<{ notes: Note[] }>(this.withDelay('/api/notes'), {
           withCredentials: true,
         }),
       );
+
       return response.notes;
     } catch (error) {
       this.handleError(error);
@@ -58,9 +66,9 @@ export class Api {
     this.loadingService.show();
 
     try {
-      const responce = await firstValueFrom(
+      const response = await firstValueFrom(
         this.http.post<{ note: Note }>(
-          `/api/notes`,
+          this.withDelay('/api/notes'),
           {
             title,
             description: content,
@@ -70,7 +78,8 @@ export class Api {
           },
         ),
       );
-      return responce.note;
+
+      return response.note;
     } catch (error) {
       this.handleError(error);
     } finally {
@@ -82,9 +91,9 @@ export class Api {
     this.loadingService.show();
 
     try {
-      const responce = await firstValueFrom(
+      const response = await firstValueFrom(
         this.http.put<{ note: Note }>(
-          `/api/notes/${id}`,
+          this.withDelay(`/api/notes/${id}`),
           {
             title,
             description: content,
@@ -94,7 +103,8 @@ export class Api {
           },
         ),
       );
-      return responce.note;
+
+      return response.note;
     } catch (error) {
       this.handleError(error);
     } finally {
@@ -107,7 +117,7 @@ export class Api {
 
     try {
       await firstValueFrom(
-        this.http.delete(`/api/notes/${id}`, {
+        this.http.delete(this.withDelay(`/api/notes/${id}`), {
           withCredentials: true,
         }),
       );
@@ -125,7 +135,7 @@ export class Api {
 
     try {
       const response = await firstValueFrom(
-        this.http.get<{ users: User[] }>(`/api/admin/users`, {
+        this.http.get<{ users: User[] }>(this.withDelay('/api/admin/users'), {
           withCredentials: true,
         }),
       );
@@ -143,7 +153,7 @@ export class Api {
 
     try {
       return await firstValueFrom(
-        this.http.get<Note[]>(`/api/admin/notes`, {
+        this.http.get<Note[]>(this.withDelay('/api/admin/notes'), {
           withCredentials: true,
         }),
       );
@@ -160,7 +170,7 @@ export class Api {
     try {
       return await firstValueFrom(
         this.http.post<User>(
-          `/user/create`,
+          this.withDelay('/user/create'),
           {
             name: user.name,
             email: user.email,
@@ -184,7 +194,9 @@ export class Api {
     this.loadingService.show();
 
     try {
-      await firstValueFrom(this.http.post(`/admin/user`, { email }, { withCredentials: true }));
+      await firstValueFrom(
+        this.http.post(this.withDelay('/admin/user'), { email }, { withCredentials: true }),
+      );
 
       return true;
     } catch (error) {
@@ -199,7 +211,7 @@ export class Api {
 
     try {
       await firstValueFrom(
-        this.http.delete(`/api/admin/notes/${id}`, {
+        this.http.delete(this.withDelay(`/api/admin/notes/${id}`), {
           withCredentials: true,
         }),
       );
