@@ -1,0 +1,53 @@
+.login-container {
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f4f4;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+input,
+button {
+  width: 90%;
+  padding: 12px;
+
+  border-radius: 8px;
+  border: 1px solid #ccc;
+
+  font-size: 14px;
+}
+
+button {
+  background: black;
+  color: white;
+  cursor: pointer;
+  border: none;
+
+  transition: opacity 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.secondary {
+  background: transparent;
+  color: black;
+  border: 1px solid #ccc;
+}

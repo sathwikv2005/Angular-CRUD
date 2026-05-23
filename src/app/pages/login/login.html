@@ -1,0 +1,13 @@
+<div class="login-container">
+  <div class="card">
+    <h1>Login</h1>
+
+    <input type="email" placeholder="Email" [(ngModel)]="email" />
+
+    <input type="password" placeholder="Password" [(ngModel)]="password" />
+
+    <button (click)="login()">Login</button>
+
+    <button class="secondary" (click)="createAccount()">Create Account</button>
+  </div>
+</div>
